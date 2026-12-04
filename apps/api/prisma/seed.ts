@@ -14,12 +14,18 @@ async function main() {
   await prisma.category.deleteMany();
   await prisma.systemClock.deleteMany();
 
-  // 2. Initialize System Clock (Default: Today 2026-11-26)
-  const baseDate = new Date("2026-11-26T12:00:00.000Z");
+  // 2. Initialize System Clock (Default: Today, relative dates so demo always stays fresh)
+  const now = new Date();
+  const addDaysEndOfDay = (days: number): Date => {
+    const d = new Date(now);
+    d.setUTCDate(d.getUTCDate() + days);
+    d.setUTCHours(23, 59, 59, 0);
+    return d;
+  };
   await prisma.systemClock.create({
     data: {
       id: 1,
-      simulatedTime: baseDate,
+      simulatedTime: now,
       isSimulated: false,
     },
   });
@@ -71,7 +77,7 @@ async function main() {
         create: [
           {
             batchCode: "BRD-001",
-            expiryDate: new Date("2026-11-27T23:59:59.000Z"), // Expires in 1 day
+            expiryDate: addDaysEndOfDay(1), // Expires in 1 day
             initialQuantity: 15,
             currentQuantity: 8,
             currentPrice: 3.0,
@@ -80,7 +86,7 @@ async function main() {
           },
           {
             batchCode: "BRD-002",
-            expiryDate: new Date("2026-11-26T23:59:59.000Z"), // Expires today
+            expiryDate: addDaysEndOfDay(0), // Expires today
             initialQuantity: 10,
             currentQuantity: 4,
             currentPrice: 1.2,
@@ -89,12 +95,12 @@ async function main() {
           },
           {
             batchCode: "BRD-003",
-            expiryDate: new Date("2026-12-01T23:59:59.000Z"), // Fresh: 5 days
+            expiryDate: addDaysEndOfDay(5), // 5 days remaining (20% off)
             initialQuantity: 25,
             currentQuantity: 20,
-            currentPrice: 6.0,
-            activeDiscount: 0.0,
-            status: BatchStatus.ACTIVE,
+            currentPrice: 4.8,
+            activeDiscount: 0.2,
+            status: BatchStatus.DISCOUNTED,
           },
         ],
       },
@@ -114,16 +120,16 @@ async function main() {
         create: [
           {
             batchCode: "MLK-101",
-            expiryDate: new Date("2026-11-29T23:59:59.000Z"), // 3 days remaining
+            expiryDate: addDaysEndOfDay(3), // 3 days remaining (50% off)
             initialQuantity: 20,
             currentQuantity: 15,
-            currentPrice: 3.6,
-            activeDiscount: 0.2, // 20% off
+            currentPrice: 2.25,
+            activeDiscount: 0.5,
             status: BatchStatus.DISCOUNTED,
           },
           {
             batchCode: "MLK-102",
-            expiryDate: new Date("2026-12-08T23:59:59.000Z"), // 12 days remaining
+            expiryDate: addDaysEndOfDay(12), // 12 days remaining (Fresh)
             initialQuantity: 30,
             currentQuantity: 30,
             currentPrice: 4.5,
@@ -148,7 +154,7 @@ async function main() {
         create: [
           {
             batchCode: "STR-201",
-            expiryDate: new Date("2026-11-24T23:59:59.000Z"), // EXPIRED 2 days ago!
+            expiryDate: addDaysEndOfDay(-2), // EXPIRED 2 days ago!
             initialQuantity: 12,
             currentQuantity: 3,
             currentPrice: 0.0,
@@ -157,12 +163,12 @@ async function main() {
           },
           {
             batchCode: "STR-202",
-            expiryDate: new Date("2026-11-30T23:59:59.000Z"), // 4 days remaining
+            expiryDate: addDaysEndOfDay(6), // 6 days remaining (20% off)
             initialQuantity: 20,
             currentQuantity: 18,
-            currentPrice: 5.2,
-            activeDiscount: 0.0,
-            status: BatchStatus.ACTIVE,
+            currentPrice: 4.16,
+            activeDiscount: 0.2,
+            status: BatchStatus.DISCOUNTED,
           },
         ],
       },
@@ -182,7 +188,7 @@ async function main() {
         create: [
           {
             batchCode: "FRM-401",
-            expiryDate: new Date("2026-12-02T23:59:59.000Z"), // 6 days away, but protected from discount
+            expiryDate: addDaysEndOfDay(6), // 6 days away, but protected from discount
             initialQuantity: 15,
             currentQuantity: 12,
             currentPrice: 28.5,

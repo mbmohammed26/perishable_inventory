@@ -1,4 +1,12 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+function normalizeApiBase(raw?: string): string {
+  const val = (raw || "http://localhost:4000").trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(val)) {
+    return `https://${val}`;
+  }
+  return val;
+}
+
+const API_BASE = normalizeApiBase(process.env.NEXT_PUBLIC_API_URL);
 
 export interface ClockStatus {
   effectiveDate: string;
