@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --surface-obsidian: #111117;
+  --surface-obsidian-deep: #0A0A0F;
+  --surface-hero: #13131A;
+  --surface-canvas: #F7F8FA;
+  --surface-card: #FFFFFF;
+  --border-subtle: #ECEEF2;
+  --accent-violet: #7C3AED;
+  --accent-violet-soft: #8B5CF6;
+  --accent-amber: #F59E0B;
+  --ink-primary: #111827;
+  --ink-muted: #6B7280;
+}
+
+@theme inline {
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--ink-primary);
+  --font-sans: var(--font-sans-ui), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-ui), ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans-ui), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 114, 128, 0.45);
+}

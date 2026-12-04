@@ -1,0 +1,115 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum BatchStatus {
+  ACTIVE
+  DISCOUNTED
+  EXPIRED
+  DISPOSED
+  SOLD_OUT
+}
+
+enum AuditAction {
+  AUTO_MARKDOWN_APPLIED
+  CHECKOUT_LOCK_TRIGGERED
+  STOCK_DISPOSED
+  STOCK_DEPLETED
+  MANUAL_OVERRIDE
+  BATCH_CREATED
+}
+
+model Category {
+  id             String    @id @default(uuid())
+  name           String    @unique
+  strategyType   String    @default("TIERED_STEP") // Lookup key for pricing strategy
+  isDiscountable Boolean   @default(true)          // Regulatory compliance flag
+  products       Product[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Product {
+  id          String    @id @default(uuid())
+  sku         String    @unique
+  barcode     String    @unique
+  name        String
+  description String?
+  basePrice   Decimal   @db.Decimal(10, 2)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  batches     Batch[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([barcode])
+  @@index([sku])
+}
+
+model Batch {
+  id               String            @id @default(uuid())
+  productId        String
+  product          Product           @relation(fields: [productId], references: [id])
+  batchCode        String            // e.g. "B-2611-01"
+  expiryDate       DateTime
+  initialQuantity  Int
+  currentQuantity  Int
+  currentPrice     Decimal           @db.Decimal(10, 2)
+  activeDiscount   Decimal           @default(0.00) @db.Decimal(5, 2) // e.g. 0.20 for 20%
+  status           BatchStatus       @default(ACTIVE)
+  auditLogs        AuditLog[]
+  transactionItems TransactionItem[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([productId, batchCode])
+  @@index([expiryDate, status])
+  @@index([status])
+}
+
+model Transaction {
+  id            String            @id @default(uuid())
+  receiptNumber String            @unique
+  totalGross    Decimal           @db.Decimal(10, 2)
+  totalDiscount Decimal           @db.Decimal(10, 2)
+  totalNet      Decimal           @db.Decimal(10, 2)
+  items         TransactionItem[]
+  createdAt     DateTime          @default(now())
+}
+
+model TransactionItem {
+  id            String      @id @default(uuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  batchId       String
+  batch         Batch       @relation(fields: [batchId], references: [id])
+  quantity      Int
+  unitPrice     Decimal     @db.Decimal(10, 2)
+  discountPaid  Decimal     @db.Decimal(10, 2)
+  lineTotal     Decimal     @db.Decimal(10, 2)
+}
+
+model AuditLog {
+  id        String      @id @default(uuid())
+  batchId   String?
+  batch     Batch?      @relation(fields: [batchId], references: [id])
+  action    AuditAction
+  message   String
+  metadata  Json?
+  timestamp DateTime    @default(now())
+
+  @@index([action])
+  @@index([timestamp])
+}
+
+model SystemClock {
+  id            Int      @id @default(1)
+  simulatedTime DateTime @default(now())
+  isSimulated   Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+}
