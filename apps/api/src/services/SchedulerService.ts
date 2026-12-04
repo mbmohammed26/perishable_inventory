@@ -23,10 +23,17 @@ export class SchedulerService {
       const connection = {
         host: url.hostname,
         port: parseInt(url.port || "6379", 10),
-        password: url.password || undefined,
+        username: url.username ? decodeURIComponent(url.username) : undefined,
+        password: url.password ? decodeURIComponent(url.password) : undefined,
+        family: 0, // Support IPv4 & IPv6 (required for Railway *.railway.internal)
+        maxRetriesPerRequest: null,
+        enableReadyCheck: false,
       };
 
       this.queue = new Queue("pricing-recalculation", { connection });
+      this.queue.on("error", (err) => {
+        console.warn("[Scheduler] Redis queue error:", err.message);
+      });
 
       // Daily repeat job at midnight
       await this.queue.add(
@@ -52,6 +59,10 @@ export class SchedulerService {
         },
         { connection }
       );
+
+      this.worker.on("error", (err) => {
+        console.warn("[Scheduler] Redis worker error:", err.message);
+      });
 
       this.worker.on("failed", (job, err) => {
         console.error(`[Scheduler] Job ${job?.id} failed with error:`, err);

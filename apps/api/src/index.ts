@@ -36,7 +36,15 @@ app.use("/api/pos", posRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
-// Healthcheck endpoint (also aliased at /health for Railway health probes)
+// Root & Healthcheck endpoints
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    status: "ok",
+    service: "Smart Perishable Inventory Engine API",
+    health: "/health",
+    docs: "/api-docs",
+  });
+});
 app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({ status: "ok", service: "Smart Perishable Inventory Engine API", timestamp: new Date().toISOString() });
 });
@@ -49,10 +57,12 @@ app.get("/api/health", (_req: Request, res: Response) => {
   });
 });
 
-const server = app.listen(PORT, async () => {
+const server = app.listen(Number(PORT), "0.0.0.0", () => {
   console.log(`🚀 Smart Perishable Engine API running on port ${PORT}`);
   console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
-  await scheduler.start();
+  scheduler.start().catch((err) => {
+    console.warn("⚠️ Scheduler startup error (API remains online):", err);
+  });
 });
 
 const gracefulShutdown = async () => {

@@ -1,5 +1,6 @@
 # Multi-stage Dockerfile for Smart Perishable Inventory Engine API
 FROM node:20-alpine AS builder
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
@@ -18,6 +19,7 @@ RUN if [ -f "./prisma/schema.prisma" ]; then npx prisma generate; fi && npm run 
 
 # Stage 2: Production runner
 FROM node:20-alpine AS runner
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
